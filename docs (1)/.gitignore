@@ -1,0 +1,10 @@
+.env
+/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+/core/__pycache__/
+*.pyc
+
+agent.db
+*.db
