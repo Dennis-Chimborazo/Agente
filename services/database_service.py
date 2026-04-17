@@ -1,5 +1,5 @@
 from db.conection import SessionLocal, init_db
-from db.repository import ActionRepository
+from db.repository import ActionRepository, FaseReportRepository
 from db.recommendation_repository import RecommendationRepository
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -26,3 +26,8 @@ class DatabaseService:
     async def get_recommendation_repository(session: AsyncSession) -> RecommendationRepository:
         """Obtiene el repositorio de recomendaciones"""
         return RecommendationRepository(session)
+    
+    @staticmethod
+    async def get_fase_report_repository(session: AsyncSession) -> FaseReportRepository:
+        """Obtiene el repositorio de reportes de fases"""
+        return FaseReportRepository(session)

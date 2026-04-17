@@ -41,3 +41,16 @@ class Recommendation(Base):
     __table_args__ = (
         UniqueConstraint('source_type', 'source_id', 'title', name='uq_recommendation_source'),
     )
+
+
+class FaseReport(Base):
+    __tablename__ = "fase_reports"
+
+    id = Column(Integer, primary_key=True)
+    fase_name = Column(String, nullable=False)
+    mensaje_formateado = Column(Text, nullable=False)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+    updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
+
+    def __repr__(self) -> str:
+        return f"<FaseReport(id={self.id}, fase_name='{self.fase_name}', created_at={self.created_at})>"

@@ -1,7 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, update
 from datetime import datetime, timezone
-from db.models import Action
+from db.models import Action, FaseReport
 
 class ActionRepository:
     """Repositorio para gestionar acciones en la base de datos"""
@@ -75,3 +75,42 @@ class ActionRepository:
             select(Action).where(Action.source == source)
         )
         return result.scalars().all()
+
+
+class FaseReportRepository:
+    """Repositorio para gestionar reportes de fases en la base de datos"""
+    
+    def __init__(self, db: AsyncSession):
+        self.db = db
+    
+    async def create_fase_report(
+        self,
+        fase_name: str,
+        mensaje_formateado: str
+    ) -> FaseReport:
+        """Crea un nuevo reporte de fase"""
+        report = FaseReport(
+            fase_name=fase_name,
+            mensaje_formateado=mensaje_formateado,
+            created_at=datetime.now(timezone.utc),
+            updated_at=datetime.now(timezone.utc)
+        )
+        self.db.add(report)
+        await self.db.commit()
+        await self.db.refresh(report)
+        return report
+    
+    async def get_all_fase_reports(self) -> list[FaseReport]:
+        """Obtiene todos los reportes de fases"""
+        result = await self.db.execute(select(FaseReport))
+        return result.scalars().all()
+    
+    async def delete_all_fase_reports(self) -> int:
+        """Elimina todos los reportes de fases y retorna el número eliminado"""
+        result = await self.db.execute(select(FaseReport))
+        reports = result.scalars().all()
+        count = len(reports)
+        for report in reports:
+            await self.db.delete(report)
+        await self.db.commit()
+        return count

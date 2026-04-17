@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from typing import Literal, Optional, List
 from datetime import datetime
 from core.models import Commit, commit_ejemplo
+from pydantic_ai.models.mistral import MistralModel
 # Cargar variables de entorno
 load_dotenv()
 
@@ -19,16 +20,15 @@ load_dotenv()
 # CONFIGURACIÓN DEL MODELO
 # =========================
 
-# Usamos OpenAIChatModel ya que Ollama es compatible con su API
-# y el import directo de OllamaModel parece estar fallando en este entorno.
+# Usamos OpenAIChatModel para conectar directamente con la API de Mistral.
+# Ya no dependemos de Ollama ni de un servidor local.
+
 custom_provider = OpenAIProvider(
-    base_url="http://localhost:11434/v1",
-    api_key='ollama'  # Requerido por el cliente, aunque Ollama no lo use
+    base_url="https://api.mistral.ai/v1",
+    api_key="dOJoA7TRdUKV1qsIY14wDd2qfJVaf0JP"  # API key hardcoded según lo pedido
 )
-model = OpenAIChatModel(
-    'gemma4', 
-    provider=custom_provider
-)
+# Use a smaller Mistral model by default to avoid service-tier capacity exceeded errors.
+model = MistralModel("mistral-tiny-latest")
 # =========================
 # MODELOS DE SALIDA
 # =========================
@@ -125,12 +125,14 @@ def inject_instructions(ctx: RunContext[ProjectContext]) -> str:
         f"INSTRUCCIONES ESPECÍFICAS:\n"
         f"{instrucciones}\n\n"
         "🔄 FLUJO DE RECOMENDACIONES (CRÍTICO):\n"
-        "- Las tools mejoradas (audit_*, analyze_*) GUARDAN AUTOMÁTICAMENTE recomendaciones.\n"
+        "- Las tools mejoradas (audit_*, analyze_*) GUARDAN AUTOMÁTICAMENTAMENTE recomendaciones.\n"
         "- Usa 'get_recommendation_summary' para consultar recomendaciones previas.\n"
         "- Usa 'get_pending_recommendations' para ver qué requiere acción.\n"
         "- Usa 'mark_recommendation_implemented' cuando verifiques que se resolvió.\n\n"
         "Tu misión es entregar un análisis claro, directo y profesional en formato Markdown. "
-        "Usa emojis, listas y negritas para que el reporte sea fácil de leer en WhatsApp."
+        "Usa emojis, listas y negritas para que el reporte sea fácil de leer en WhatsApp. "
+        "No preguntes al usuario por más información ni listes opciones para elegir. "
+        "Proporciona el análisis completo basado en las herramientas disponibles sin requerir input adicional."
     )
 
 # Registrar las herramientas
